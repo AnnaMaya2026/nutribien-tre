@@ -43,6 +43,13 @@
       "when": 1795351694033,
       "tag": "0005_create_api_usage_counter",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796238495099,
+      "tag": "0006_create_mes_recettes_tables",
+      "breakpoints": true
     }
   ]
 }

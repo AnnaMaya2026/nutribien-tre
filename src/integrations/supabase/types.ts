@@ -21,6 +21,7 @@ export type Database = {
           id: number
           met: number
         }
+        ComputedFields: never
         Insert: {
           activite: string
           commentaire?: string | null
@@ -59,6 +60,7 @@ export type Database = {
           vitamine_k_100g: number | null
           zinc_100g: number | null
         }
+        ComputedFields: never
         Insert: {
           calcium_100g?: number | null
           calories_100g?: number | null
@@ -114,6 +116,7 @@ export type Database = {
           usage_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           call_count?: number
           function_name: string
@@ -147,6 +150,7 @@ export type Database = {
           nutrient_key: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           challenge_date?: string
           challenge_text: string
@@ -177,6 +181,7 @@ export type Database = {
           recap_text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -228,6 +233,7 @@ export type Database = {
           vitamin_k: number | null
           zinc: number | null
         }
+        ComputedFields: never
         Insert: {
           acides_gras_satures?: number | null
           brand?: string | null
@@ -314,6 +320,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -339,6 +346,7 @@ export type Database = {
           rating: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -395,6 +403,7 @@ export type Database = {
           vitamin_k: number | null
           zinc: number | null
         }
+        ComputedFields: never
         Insert: {
           acides_gras_satures?: number | null
           brand?: string | null
@@ -485,6 +494,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           created_at?: string
@@ -513,6 +523,42 @@ export type Database = {
         }
         Relationships: []
       }
+      ingredient_mappings: {
+        Row: {
+          ciqual_food_id: number | null
+          created_at: string
+          id: string
+          ingredient_key: string
+          search_label: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ciqual_food_id?: number | null
+          created_at?: string
+          id?: string
+          ingredient_key: string
+          search_label?: string | null
+          user_id: string
+        }
+        Update: {
+          ciqual_food_id?: number | null
+          created_at?: string
+          id?: string
+          ingredient_key?: string
+          search_label?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ingredient_mappings_ciqual_food_id_fkey"
+            columns: ["ciqual_food_id"]
+            isOneToOne: false
+            referencedRelation: "aliments_ciqual"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       journal_entries: {
         Row: {
           category: string
@@ -523,6 +569,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           content: string
@@ -551,6 +598,7 @@ export type Database = {
           rnp_anses: number | null
           unite: string
         }
+        ComputedFields: never
         Insert: {
           ar_etiquetage_ue?: number | null
           limite_haute?: number | null
@@ -578,6 +626,7 @@ export type Database = {
           suggested_value: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aliment_nom: string
           comment?: string | null
@@ -635,7 +684,7 @@ export type Database = {
           seen_welcome: boolean | null
           selected_statements: string[] | null
           sophie_first_message: string | null
-          sophie_preferences: Json
+          sophie_preferences: NonNullable<Json>
           sophie_trends_summary: string | null
           sophie_trends_updated_at: string | null
           symptoms: string[] | null
@@ -643,6 +692,7 @@ export type Database = {
           user_id: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           activity_level?: string | null
           age?: number | null
@@ -677,7 +727,7 @@ export type Database = {
           seen_welcome?: boolean | null
           selected_statements?: string[] | null
           sophie_first_message?: string | null
-          sophie_preferences?: Json
+          sophie_preferences?: NonNullable<Json>
           sophie_trends_summary?: string | null
           sophie_trends_updated_at?: string | null
           symptoms?: string[] | null
@@ -719,13 +769,188 @@ export type Database = {
           seen_welcome?: boolean | null
           selected_statements?: string[] | null
           sophie_first_message?: string | null
-          sophie_preferences?: Json
+          sophie_preferences?: NonNullable<Json>
           sophie_trends_summary?: string | null
           sophie_trends_updated_at?: string | null
           symptoms?: string[] | null
           updated_at?: string
           user_id?: string
           weight?: number | null
+        }
+        Relationships: []
+      }
+      recipe_ingredients: {
+        Row: {
+          created_at: string
+          grams: number | null
+          id: string
+          ingredient_key: string
+          ingredient_name: string
+          portion_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          grams?: number | null
+          id?: string
+          ingredient_key: string
+          ingredient_name: string
+          portion_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          grams?: number | null
+          id?: string
+          ingredient_key?: string
+          ingredient_name?: string
+          portion_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_portion_id_fkey"
+            columns: ["portion_id"]
+            isOneToOne: false
+            referencedRelation: "recipe_portions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_portions: {
+        Row: {
+          acides_gras_satures: number | null
+          calcium: number | null
+          calories: number | null
+          carbs: number | null
+          created_at: string
+          fats: number | null
+          fibres: number | null
+          id: string
+          iron: number | null
+          label: string
+          magnesium: number | null
+          omega3: number | null
+          phytoestrogens: number | null
+          potassium: number | null
+          proteins: number | null
+          recipe_id: string
+          sel: number | null
+          sodium: number | null
+          sucres: number | null
+          user_id: string
+          vitamin_b12: number | null
+          vitamin_b6: number | null
+          vitamin_b9: number | null
+          vitamin_d: number | null
+          vitamin_e: number | null
+          vitamin_k: number | null
+          zinc: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          acides_gras_satures?: number | null
+          calcium?: number | null
+          calories?: number | null
+          carbs?: number | null
+          created_at?: string
+          fats?: number | null
+          fibres?: number | null
+          id?: string
+          iron?: number | null
+          label: string
+          magnesium?: number | null
+          omega3?: number | null
+          phytoestrogens?: number | null
+          potassium?: number | null
+          proteins?: number | null
+          recipe_id: string
+          sel?: number | null
+          sodium?: number | null
+          sucres?: number | null
+          user_id: string
+          vitamin_b12?: number | null
+          vitamin_b6?: number | null
+          vitamin_b9?: number | null
+          vitamin_d?: number | null
+          vitamin_e?: number | null
+          vitamin_k?: number | null
+          zinc?: number | null
+        }
+        Update: {
+          acides_gras_satures?: number | null
+          calcium?: number | null
+          calories?: number | null
+          carbs?: number | null
+          created_at?: string
+          fats?: number | null
+          fibres?: number | null
+          id?: string
+          iron?: number | null
+          label?: string
+          magnesium?: number | null
+          omega3?: number | null
+          phytoestrogens?: number | null
+          potassium?: number | null
+          proteins?: number | null
+          recipe_id?: string
+          sel?: number | null
+          sodium?: number | null
+          sucres?: number | null
+          user_id?: string
+          vitamin_b12?: number | null
+          vitamin_b6?: number | null
+          vitamin_b9?: number | null
+          vitamin_d?: number | null
+          vitamin_e?: number | null
+          vitamin_k?: number | null
+          zinc?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_portions_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          created_at: string
+          external_id: string | null
+          freezing: string | null
+          fridge_days: number | null
+          id: string
+          name: string
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          external_id?: string | null
+          freezing?: string | null
+          fridge_days?: number | null
+          id?: string
+          name: string
+          source?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          external_id?: string | null
+          freezing?: string | null
+          fridge_days?: number | null
+          id?: string
+          name?: string
+          source?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -741,6 +966,7 @@ export type Database = {
           routine_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           calories_burned?: number | null
           completed?: boolean
@@ -794,6 +1020,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           activity_key?: string | null
@@ -845,6 +1072,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -873,6 +1101,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_date?: string
           created_at?: string
@@ -904,6 +1133,7 @@ export type Database = {
           summary: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           challenge: string
           created_at?: string
@@ -936,6 +1166,7 @@ export type Database = {
           taken: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -973,6 +1204,7 @@ export type Database = {
           supplement_id: string
           unit: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -1016,6 +1248,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actif?: boolean
           composition_incomplete?: boolean
@@ -1064,6 +1297,7 @@ export type Database = {
           symptom_scores: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bouffees_chaleur?: number | null
           created_at?: string
@@ -1107,6 +1341,7 @@ export type Database = {
           unit: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1147,6 +1382,7 @@ export type Database = {
           week_end: string | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1176,6 +1412,7 @@ export type Database = {
           user_id: string
           weight_kg: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           goal_weight?: number | null
@@ -1240,7 +1477,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       unaccent: { Args: { "": string }; Returns: string }
     }
