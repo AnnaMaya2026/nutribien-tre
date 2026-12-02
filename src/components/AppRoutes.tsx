@@ -17,6 +17,7 @@ import SavedMenusPage from "@/pages/SavedMenusPage";
 import ProfilePage from "@/pages/ProfilePage";
 import RationExplainerPage from "@/pages/RationExplainerPage";
 import SupplementsPage from "@/pages/SupplementsPage";
+import MyRecipesPage from "@/pages/MyRecipesPage";
 
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import DiagnosisPage from "@/pages/DiagnosisPage";
@@ -42,6 +43,7 @@ const SEO = {
   profil: { title: "Mon profil — NutriMéno", description: "Gère ton profil et tes préférences nutritionnelles", path: "/profil" },
   ration: { title: "Comprendre ta ration — NutriMéno", description: "Explication pédagogique de ton calcul calorique personnalisé", path: "/ration" },
   complements: { title: "Mes compléments — NutriMéno", description: "Gère tes compléments alimentaires et leur prise quotidienne", path: "/complements" },
+  recettes: { title: "Mes recettes — NutriMéno", description: "Importe tes recettes de batch cooking et associe leurs ingrédients", path: "/recettes" },
 
   cgu: { title: "Conditions d'utilisation — NutriMéno", description: "Conditions générales d'utilisation de NutriMéno", path: "/cgu" },
   confidentialite: { title: "Politique de confidentialité — NutriMéno", description: "Politique de confidentialité et RGPD de NutriMéno", path: "/confidentialite" },
@@ -106,6 +108,7 @@ function ProtectedLayout() {
         <Route path="/profil" element={withSEO(SEO.profil, <ProfilePage />)} />
         <Route path="/ration" element={withSEO(SEO.ration, <RationExplainerPage />)} />
         <Route path="/complements" element={withSEO(SEO.complements, <SupplementsPage />)} />
+        <Route path="/recettes" element={withSEO(SEO.recettes, <MyRecipesPage />)} />
 
         <Route path="/cgu" element={withSEO(SEO.cgu, <TermsPage />)} />
         <Route path="/confidentialite" element={withSEO(SEO.confidentialite, <PrivacyPage />)} />

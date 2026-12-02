@@ -528,6 +528,7 @@ export type Database = {
           ciqual_food_id: number | null
           created_at: string
           id: string
+          ignored: boolean
           ingredient_key: string
           search_label: string | null
           user_id: string
@@ -537,6 +538,7 @@ export type Database = {
           ciqual_food_id?: number | null
           created_at?: string
           id?: string
+          ignored?: boolean
           ingredient_key: string
           search_label?: string | null
           user_id: string
@@ -545,6 +547,7 @@ export type Database = {
           ciqual_food_id?: number | null
           created_at?: string
           id?: string
+          ignored?: boolean
           ingredient_key?: string
           search_label?: string | null
           user_id?: string

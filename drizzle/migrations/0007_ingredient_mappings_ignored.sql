@@ -1,0 +1,1 @@
+ALTER TABLE public.ingredient_mappings ADD COLUMN ignored boolean NOT NULL DEFAULT false;

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, BookOpen, ChefHat, Bot, Sun, Moon, Activity, NotebookPen, Pill, Menu } from "lucide-react";
+import { LayoutDashboard, BookOpen, ChefHat, Bot, Sun, Moon, Activity, NotebookPen, Pill, Menu, BookMarked } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -15,6 +15,7 @@ const tabs = [
 const moreLinks = [
   { path: "/complements", label: "Compléments", icon: Pill },
   { path: "/repas", label: "Idées de repas", icon: ChefHat },
+  { path: "/recettes", label: "Mes recettes", icon: BookMarked },
 ];
 
 export default function BottomNav() {
