@@ -36,7 +36,7 @@ describe("Mes recettes : lecture du fichier", () => {
     expect(parseRecipeFile("pas du json").ok).toBe(false);
     const wrong = parse({ ...valid(), format: "autre" });
     expect(wrong.ok).toBe(false);
-    if (!wrong.ok) expect(wrong.error).toContain(RECIPE_FILE_FORMAT);
+    if ("error" in wrong) expect(wrong.error).toContain(RECIPE_FILE_FORMAT);
     expect(parse({ ...valid(), format: undefined }).ok).toBe(false);
   });
   it("refuse un ingrédient absent de la liste, une quantité invalide ou un doublon", () => {
