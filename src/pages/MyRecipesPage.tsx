@@ -33,7 +33,7 @@ export default function MyRecipesPage() {
     if (!f) return;
     const result = parseRecipeFile(await f.text());
     setAskedKeys(null);
-    if (!result.ok) {
+    if ("error" in result) {
       setFile(null);
       setFileError(result.error);
       return;
