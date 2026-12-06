@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { rankCiqual } from "../../supabase/functions/_shared/ciqualMatch.ts";
 import {
-  rankCiqualResults,
+  CIQUAL_RESULTS_SHOWN,
   searchWords,
   type CiqualSearchRow,
   type ImportedFile,
@@ -56,22 +57,20 @@ export function useSaveIngredientMapping() {
   });
 }
 
-/** 5 meilleurs aliments CIQUAL pour une recherche (casse et accents ignorés). */
+/**
+ * 5 meilleurs aliments CIQUAL pour une recherche, classés par le moteur unique
+ * de reconnaissance. Les quantités d'une recette de batch cooking sont des
+ * poids crus (liste de courses) : un féculent sans précision est proposé cru.
+ */
 export function useCiqualSearch(query: string) {
-  const words = searchWords(query);
+  const q = query.trim();
   return useQuery({
-    queryKey: ["ciqual_search_top", words],
-    enabled: words.length > 0,
+    queryKey: ["ciqual_search_top", q.toLowerCase()],
+    enabled: searchWords(q).length > 0,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const lists = await Promise.all(
-        words.map(async (w) => {
-          const { data, error } = await supabase.rpc("search_aliments_unaccent", { search_term: w, max_results: 1000 });
-          if (error) throw error;
-          return (data ?? []) as CiqualSearchRow[];
-        }),
-      );
-      return rankCiqualResults(query, lists.flat());
+      const ranked = await rankCiqual(supabase, q, { ingredientsBruts: true }, { keepZeroKcal: true });
+      return ranked.slice(0, CIQUAL_RESULTS_SHOWN).map((c) => c.row as CiqualSearchRow);
     },
   });
 }

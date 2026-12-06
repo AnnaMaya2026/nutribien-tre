@@ -1,7 +1,6 @@
-// « Mes recettes » : lecture du fichier batch-cooking et classement des
-// résultats de recherche CIQUAL. Aucune valeur nutritionnelle n'est produite ici.
-import { scoreCandidate } from "../../supabase/functions/_shared/ciqualMatch.ts";
-
+// « Mes recettes » : lecture du fichier batch-cooking. Le classement des
+// aliments CIQUAL passe par le moteur unique (_shared/ciqualMatch.ts).
+// Aucune valeur nutritionnelle n'est produite ici.
 export const RECIPE_FILE_FORMAT = "batch-cooking-nutrimeno";
 /** Nombre de résultats CIQUAL proposés pour chaque ingrédient à associer. */
 export const CIQUAL_RESULTS_SHOWN = 5;
@@ -137,32 +136,4 @@ export interface CiqualSearchRow {
   nom: string | null;
   groupe: string | null;
   calories_100g: number | null;
-}
-
-/**
- * Classe les lignes CIQUAL : d'abord les noms qui contiennent tous les mots,
- * puis le plus de mots, puis la note du moteur commun, puis le nom le plus court.
- */
-export function rankCiqualResults<T extends CiqualSearchRow>(query: string, rows: T[], limit = CIQUAL_RESULTS_SHOWN): T[] {
-  const words = searchWords(query);
-  if (words.length === 0) return [];
-  const seen = new Set<number>();
-  const scored = [] as { row: T; matched: number; score: number; len: number }[];
-  for (const row of rows) {
-    if (seen.has(row.id) || !row.nom) continue;
-    seen.add(row.id);
-    const tokens = foldText(row.nom).split(/[^a-z0-9]+/).filter(Boolean);
-    const matched = words.filter((w) => tokens.some((t) => t.startsWith(w))).length;
-    if (matched === 0) continue;
-    scored.push({ row, matched, score: scoreCandidate(query, row.nom, row.groupe || ""), len: row.nom.length });
-  }
-  scored.sort((a, b) => {
-    const aAll = a.matched === words.length ? 1 : 0;
-    const bAll = b.matched === words.length ? 1 : 0;
-    if (aAll !== bAll) return bAll - aAll;
-    if (a.matched !== b.matched) return b.matched - a.matched;
-    if (a.score !== b.score) return b.score - a.score;
-    return a.len - b.len;
-  });
-  return scored.slice(0, limit).map((s) => s.row);
 }
