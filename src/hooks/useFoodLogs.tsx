@@ -3,11 +3,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 import { parisDayKey } from "@/lib/parisDate";
 import { toast } from "sonner";
+import { knownVitaminK, scaleVitaminK } from "@/lib/vitaminK";
 
 export function useFoodLogs(date?: string) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const today = date || parisDayKey();
+
+  // Only an explicit, unique CIQUAL link may override the entered vitamin K.
+  const linkedVitaminK = async (name: string | null | undefined, grams: number | null | undefined) => {
+    if (!name) return undefined;
+    const { data, error } = await supabase.from("aliments_ciqual")
+      .select("vitamine_k_100g").eq("nom", name).limit(2);
+    if (error) throw error;
+    if (data?.length !== 1) return undefined;
+    return scaleVitaminK(data[0].vitamine_k_100g, grams);
+  };
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["food_logs", user?.id, today],
@@ -71,8 +82,10 @@ export function useFoodLogs(date?: string) {
       ciqual_name?: string | null;
     }) => {
       if (!user) throw new Error("Not authenticated");
+      const vitaminK = await linkedVitaminK(log.ciqual_name, log.portion_size);
       const entry = {
         ...log,
+        vitamin_k: vitaminK === undefined ? knownVitaminK(log.vitamin_k) : vitaminK,
         user_id: user.id,
         logged_at: today,
       };
@@ -111,11 +124,19 @@ export function useFoodLogs(date?: string) {
       vitamin_b12?: number;
       potassium?: number;
       zinc?: number;
-      vitamin_k?: number;
+      vitamin_k?: number | null;
       vitamin_b6?: number;
       vitamin_b9?: number;
       vitamin_e?: number;
     }) => {
+      if ("vitamin_k" in updates) updates.vitamin_k = knownVitaminK(updates.vitamin_k);
+      if ("vitamin_k" in updates || "portion_size" in updates) {
+        const { data: existing, error } = await supabase.from("food_logs")
+          .select("ciqual_name, portion_size").eq("id", id).single();
+        if (error) throw error;
+        const vitaminK = await linkedVitaminK(existing.ciqual_name, updates.portion_size ?? existing.portion_size);
+        if (vitaminK !== undefined) updates.vitamin_k = vitaminK;
+      }
       const { error } = await supabase.from("food_logs").update(updates).eq("id", id);
       if (error) throw error;
     },

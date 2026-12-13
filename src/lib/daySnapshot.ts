@@ -7,6 +7,7 @@ import {
 } from "@/lib/calorieGoal";
 import { NUTRIENT_REFERENCES, omega3GoalG, type ReferenceKey } from "@/lib/nutrientReferences";
 import { calculateMealTargets } from "@/utils/mealTargetsCalculator";
+import { summarizeVitaminK } from "@/lib/vitaminK";
 
 /**
  * Photographie des chiffres du jour, calculée une seule fois et de la même
@@ -33,6 +34,8 @@ export interface DaySnapshot {
   macros: Record<"proteins" | "carbs" | "fats", { value: number; goal: number }>;
   nutrients: SnapshotNutrient[];
   meals: { key: string; label: string; target: number; eaten: number }[];
+  /** Kept separately when incomplete, so Sophie cannot interpret it as a deficit. */
+  vitaminK?: ReturnType<typeof summarizeVitaminK>;
 }
 
 type Contributions = Record<string, { amount: number } | undefined>;
@@ -41,6 +44,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export function buildDaySnapshot(opts: { profile: any; logs: any[]; contributions: Contributions }): DaySnapshot {
   const { profile: p, logs, contributions } = opts;
+  const vitaminK = summarizeVitaminK(logs);
   const sum = (key: string) => logs.reduce((acc, l) => acc + (Number(l?.[key]) || 0), 0);
   const sup = (key: string, divisor = 1) => (contributions[key]?.amount || 0) / divisor;
 
@@ -84,7 +88,9 @@ export function buildDaySnapshot(opts: { profile: any; logs: any[]; contribution
     nutrient("proteins", "Protéines", proteins, proteinGoal, "g", true),
     ref("potassium", false),
     ref("zinc", false),
-    ref("vitamin_k", false),
+    ...(vitaminK.complete ? [nutrient("vitamin_k", NUTRIENT_REFERENCES.vitamin_k.label,
+      vitaminK.total + sup("vitamin_k"), NUTRIENT_REFERENCES.vitamin_k.target,
+      NUTRIENT_REFERENCES.vitamin_k.unit, false)] : []),
     ref("vitamin_b6", false),
     ref("vitamin_b9", false),
     ref("vitamin_e", false),
@@ -110,6 +116,7 @@ export function buildDaySnapshot(opts: { profile: any; logs: any[]; contribution
       fats: { value: Math.round(sum("fats") + sup("fats")), goal: fatsGoal },
     },
     nutrients,
+    vitaminK,
     meals,
   };
 }
@@ -129,8 +136,11 @@ export function averageSnapshots(snapshots: DaySnapshot[], empty: DaySnapshot): 
     calories,
     caloriesRemaining: Math.max(0, first.calorieGoal - calories),
     foodCount: snapshots.reduce((a, s) => a + s.foodCount, 0),
-    nutrients: first.nutrients.map((n, i) => {
-      const value = Math.round(avg((s) => s.nutrients[i].value) * 10) / 10;
+    vitaminK: snapshots.some((s) => s.vitaminK?.complete === false)
+      ? { total: avg((s) => s.vitaminK?.total ?? 0), knownCount: snapshots.reduce((a, s) => a + (s.vitaminK?.knownCount ?? 0), 0), missingCount: snapshots.reduce((a, s) => a + (s.vitaminK?.missingCount ?? 0), 0), complete: false }
+      : first.vitaminK,
+    nutrients: first.nutrients.filter((n) => n.key !== "vitamin_k" || snapshots.every((s) => s.vitaminK?.complete !== false)).map((n) => {
+      const value = Math.round(avg((s) => s.nutrients.find((entry) => entry.key === n.key)?.value ?? 0) * 10) / 10;
       return { ...n, value, reached: n.goal > 0 ? (value / n.goal) * 100 >= 80 : true };
     }),
     days,

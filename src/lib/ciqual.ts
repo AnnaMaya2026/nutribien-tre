@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { amountToNutritionGrams } from "@/lib/portionUnits";
 import { matchCiqual, scoreCandidate } from "../../supabase/functions/_shared/ciqualMatch.ts";
 import { parisDayKey } from "@/lib/parisDate";
+import { knownVitaminK, scaleVitaminK } from "@/lib/vitaminK";
 
 export interface CiqualFood {
   id: number;
@@ -56,7 +57,7 @@ function mapRows(data: any[]): CiqualFood[] {
     phytoestrogenes_100mg: unknownStaysNull(row.phytoestrogenes_100mg),
     potassium_100g: unknownStaysNull(row.potassium_100g),
     zinc_100g: unknownStaysNull(row.zinc_100g),
-    vitamine_k_100g: unknownStaysNull(row.vitamine_k_100g),
+    vitamine_k_100g: knownVitaminK(row.vitamine_k_100g),
     vitamine_b6_100g: unknownStaysNull(row.vitamine_b6_100g),
     vitamine_b9_100g: unknownStaysNull(row.vitamine_b9_100g),
     vitamine_e_100g: unknownStaysNull(row.vitamine_e_100g),
@@ -286,7 +287,7 @@ export function scaleCiqual(food: CiqualFood, grams: number): Record<string, any
     phytoestrogens: scaleOrNull(food.phytoestrogenes_100mg, r, 1),
     potassium: scaleOrNull(food.potassium_100g, r),
     zinc: scaleOrNull(food.zinc_100g, r, 1),
-    vitamin_k: scaleOrNull(food.vitamine_k_100g, r, 1),
+    vitamin_k: scaleVitaminK(food.vitamine_k_100g, grams),
     vitamin_b6: scaleOrNull(food.vitamine_b6_100g, r, 2),
     vitamin_b9: scaleOrNull(food.vitamine_b9_100g, r),
     vitamin_e: scaleOrNull(food.vitamine_e_100g, r, 1),

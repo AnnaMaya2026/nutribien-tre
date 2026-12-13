@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { parisDayKey } from "@/lib/parisDate";
 import { fmtKcal, fmtQty } from "@/lib/formatNumber";
+import { summarizeVitaminK } from "@/lib/vitaminK";
 
 function getCalorieColor(pct: number) {
   if (pct > 110) return { stroke: "hsl(0, 70%, 55%)", text: "text-red-500", emoji: "🔴" };
@@ -69,6 +70,9 @@ function ProgressBar({
   limit,
   limitAmount,
   estimatedAmount,
+  incomplete = false,
+  unknownFoodTotal = false,
+  missingDataCount,
 }: {
   value: number;
   max: number;
@@ -85,6 +89,9 @@ function ProgressBar({
   /** Valeur comparée à la limite (total du jour, ou compléments seuls pour le magnésium). */
   limitAmount?: number;
   estimatedAmount?: number;
+  incomplete?: boolean;
+  unknownFoodTotal?: boolean;
+  missingDataCount?: number;
 }) {
   const supplement = supplementAmount || 0;
   const totalValue = value + supplement;
@@ -94,8 +101,8 @@ function ProgressBar({
   const foodPct = aberrant ? 0 : Math.min((value / max) * 100, 100);
   const totalPct = aberrant ? 0 : Math.min(rawPct, 100);
   const supplementPct = Math.max(0, totalPct - foodPct);
-  const { text, emoji } = getNutrientColor(aberrant ? 0 : rawPct);
-  const foodColor = getNutrientColor((value / max) * 100).bg;
+  const { text, emoji } = incomplete ? { text: "text-foreground", emoji: "" } : getNutrientColor(aberrant ? 0 : rawPct);
+  const foodColor = incomplete ? "bg-muted-foreground" : getNutrientColor((value / max) * 100).bg;
   const comparedToLimit = limitAmount ?? totalValue;
   const limitOnSupplementsOnly = limitAmount != null && limitAmount !== totalValue;
   const overLimit = limit != null && !aberrant && comparedToLimit > limit;
@@ -113,9 +120,10 @@ function ProgressBar({
           </span>
         ) : (
           <span className={`font-semibold ${text} text-right`}>
-            {emoji} {fmt(totalValue)}/{maxPrefix || ""}
+            {emoji} {unknownFoodTotal && supplement === 0 ? "—" : fmt(totalValue)}/{maxPrefix || ""}
             {max}
             {unit}
+            {missingDataCount !== undefined && <span className="block font-normal text-muted-foreground">{missingDataCount} aliment(s) sans donnée pour la vitamine K</span>}
           </span>
         )}
       </div>
@@ -141,7 +149,7 @@ function ProgressBar({
       )}
       {supplement > 0 && !aberrant ? (
         <p className="text-[13px] text-muted-foreground">
-          🍽️ Alimentation seule : <span className="font-medium">{fmt(value)}{unit}</span>
+          🍽️ Alimentation seule : <span className="font-medium">{unknownFoodTotal ? "—" : fmt(value)}{unit}</span>
           {max ? ` (${Math.round((value / max) * 100)}% de la RNP)` : ""}
           {" · "}
           <span className="text-amber-600 dark:text-amber-400">
@@ -301,6 +309,7 @@ export default function Dashboard() {
   const phytoMax = phytoestrogensMaxMg(p?.weight);
   const mealTargets = calculateMealTargets(dailyCalories, dailyProteins, dailyCarbs, dailyFats);
   const targetByMeal = Object.fromEntries(mealTargets.map((t) => [t.key, t]));
+  const vitaminK = summarizeVitaminK(logs);
 
   const totals = logs.reduce(
     (acc, log: any) => ({
@@ -318,7 +327,7 @@ export default function Dashboard() {
       vitamin_b12: acc.vitamin_b12 + (log.vitamin_b12 || 0),
       potassium: acc.potassium + (log.potassium || 0),
       zinc: acc.zinc + (log.zinc || 0),
-      vitamin_k: acc.vitamin_k + (log.vitamin_k || 0),
+      vitamin_k: vitaminK.total,
       vitamin_b6: acc.vitamin_b6 + (log.vitamin_b6 || 0),
       vitamin_b9: acc.vitamin_b9 + (log.vitamin_b9 || 0),
       vitamin_e: acc.vitamin_e + (log.vitamin_e || 0),
@@ -642,7 +651,7 @@ export default function Dashboard() {
           <div className="space-y-2 mt-2 pt-3 border-t border-border animate-fade-in">
             <ProgressBar value={totals.potassium} max={refTarget("potassium")} label="Potassium" unit="mg" isMicro nutrient="potassium" estimatedAmount={estBy("potassium")} supplementAmount={supBy("potassium")} supplementUnit="mg" supplementSources={supSources("potassium")} {...limitProps("potassium", totals.potassium)} />
             <ProgressBar value={totals.zinc} max={refTarget("zinc")} label="Zinc" unit="mg" isMicro nutrient="zinc" estimatedAmount={estBy("zinc")} supplementAmount={supBy("zinc")} supplementUnit="mg" supplementSources={supSources("zinc")} {...limitProps("zinc", totals.zinc)} />
-            <ProgressBar value={totals.vitamin_k} max={refTarget("vitamin_k")} label="Vitamine K" unit="µg" isMicro nutrient="vitamin_k" estimatedAmount={estBy("vitamin_k")} supplementAmount={supBy("vitamin_k")} supplementUnit="µg" supplementSources={supSources("vitamin_k")} {...limitProps("vitamin_k", totals.vitamin_k)} />
+            <ProgressBar value={vitaminK.total} max={refTarget("vitamin_k")} label="Vitamine K" unit="µg" isMicro nutrient="vitamin_k" incomplete={!vitaminK.complete} unknownFoodTotal={vitaminK.knownCount === 0} missingDataCount={vitaminK.missingCount} estimatedAmount={estBy("vitamin_k")} supplementAmount={supBy("vitamin_k")} supplementUnit="µg" supplementSources={supSources("vitamin_k")} {...limitProps("vitamin_k", vitaminK.total)} />
             <ProgressBar value={totals.vitamin_b6} max={refTarget("vitamin_b6")} label="Vitamine B6" unit="mg" isMicro nutrient="vitamin_b6" estimatedAmount={estBy("vitamin_b6")} supplementAmount={supBy("vitamin_b6")} supplementUnit="mg" supplementSources={supSources("vitamin_b6")} {...limitProps("vitamin_b6", totals.vitamin_b6)} />
             <ProgressBar value={totals.vitamin_b9} max={refTarget("vitamin_b9")} label="Vitamine B9 (folate)" unit="µg" isMicro nutrient="vitamin_b9" estimatedAmount={estBy("vitamin_b9")} supplementAmount={supBy("vitamin_b9")} supplementUnit="µg" supplementSources={supSources("vitamin_b9")} {...limitProps("vitamin_b9", totals.vitamin_b9)} />
             <ProgressBar value={totals.vitamin_e} max={refTarget("vitamin_e")} label="Vitamine E" unit="mg" isMicro nutrient="vitamin_e" estimatedAmount={estBy("vitamin_e")} supplementAmount={supBy("vitamin_e")} supplementUnit="mg" supplementSources={supSources("vitamin_e")} {...limitProps("vitamin_e", totals.vitamin_e)} />
