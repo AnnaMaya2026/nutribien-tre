@@ -10,3 +10,8 @@
 - [x] Corriger l'attendu des glucides à 164 g, sans modifier le calcul.
 - [x] Écran blanc non reproduit : accueil public et connecté vérifiés après chargement neuf et rechargement, sans erreur React ; aucune modification applicative justifiée.
 - [x] Vérification automatique de l'aperçu réussie et 68 tests réussis ; affichage de la ration vérifié en session connectée.
+# Vitamine K uniquement
+- [ ] Faire approuver les requêtes de correction ciblées.
+- [ ] Corriger les valeurs CIQUAL : attend le fichier source et les INSERT approuvés.
+- [ ] Conserver NULL à l’enregistrement et recalculer les lignes explicitement liées.
+- [ ] Afficher les données manquantes au bilan sans alerte de manque K ; tests et vérification connectée.
